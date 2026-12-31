@@ -26,6 +26,11 @@ buildPythonPackage (finalAttrs: {
     hash = "sha256-nefQnDCfIExbb6nhgqj+StuxNXnMWzgT5H6yxRx5Vos=";
   };
 
+  patches = [
+    # parse_config calls an internal class whose arguments changed
+    ./asyncssh-2.26.patch
+  ];
+
   build-system = [
     setuptools
     setuptools-scm
