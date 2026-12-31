@@ -1,10 +1,10 @@
 {
   lib,
+  aiofiles,
   bcrypt,
   buildPythonPackage,
   cryptography,
   fetchFromGitHub,
-  fetchpatch,
   fido2,
   gssapi,
   ifaddr,
@@ -21,14 +21,14 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "asyncssh";
-  version = "2.24.2";
+  version = "2.26.0";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "ronf";
     repo = "asyncssh";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-wby8Jo9m5YyJIRlu4XJALMT1XlOSeXE6w14PqmQXS9o=";
+    hash = "sha256-kqv5U91rU57/jU1kgJ9PIuorPkCQjkfXAfdVIlKoMOY=";
   };
 
   build-system = [ setuptools ];
@@ -52,6 +52,7 @@ buildPythonPackage (finalAttrs: {
   __darwinAllowLocalNetworking = true;
 
   nativeCheckInputs = [
+    aiofiles
     openssh
     openssl
     pytestCheckHook
@@ -66,17 +67,15 @@ buildPythonPackage (finalAttrs: {
     # However that broke the test on NixOS, failing with
     # "Operation not permitted"
     ./fix-sftp-chmod-test-nixos.patch
-
-    # backport patch to fix tests with latest openssl
-    (fetchpatch {
-      url = "https://github.com/ronf/asyncssh/commit/1951b9117abc138f19ef590bbb2b7b7cc8830b9e.diff";
-      hash = "sha256-JOZ4jZnsp4TZ88QjUvCAdyvbCMNJkUCtYOmswlXwL0M=";
-    })
   ];
 
   disabledTests = [
     # SFTP copy ends up with an empty file on ZFS
     "test_copy_max_requests"
+    # Requires network access
+    "test_canonicalize_fully_qualified"
+    # Requires liboqs
+    "test_gss_kex_explicit_order"
   ]
   ++ lib.optionals stdenv.hostPlatform.isDarwin [
     # Requires network access
