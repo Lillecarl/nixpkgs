@@ -5,6 +5,7 @@
   bcrypt,
   buildPythonPackage,
   fetchFromGitHub,
+  fetchpatch2,
   fsspec,
   importlib-metadata,
   mock-ssh-server,
@@ -27,8 +28,12 @@ buildPythonPackage (finalAttrs: {
   };
 
   patches = [
-    # parse_config calls an internal class whose arguments changed
-    ./asyncssh-2.26.patch
+    # https://github.com/fsspec/sshfs/pull/112
+    (fetchpatch2 {
+      name = "asyncssh-2.26.patch";
+      url = "https://github.com/fsspec/sshfs/commit/eda38a30988779f1e06ce7d79bf812e3146ede22.patch?full_index=1";
+      hash = "sha256-j++fPYuKJJz1okc1H1i8LebKgl1t5LYMzYVs7s5a49o=";
+    })
   ];
 
   build-system = [
