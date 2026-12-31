@@ -95,6 +95,6 @@ buildPythonPackage (finalAttrs: {
         epl20
         gpl2Plus
       ];
-    maintainers = [ ];
+    maintainers = with lib.maintainers; [ lillecarl ];
   };
 })
